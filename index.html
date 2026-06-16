@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Quiz App</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, hsl(210, 50%, 20%), hsl(210, 50%, 30%));
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        .question {
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            background: hsl(120, 70%, 50%);
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.2em;
+        }
+        .option:hover {
+            transform: scale(1.02);
+        }
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+        .progress {
+            height: 10px;
+            background: hsl(60, 70%, 50%);
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: hsl(240, 100%, 50%);
+            width: 0;
+            transition: width 0.5s ease;
+        }
+        .score {
+            font-size: 1.5em;
+            margin-top: 20px;
+        }
+        .restart {
+            background: hsl(0, 100%, 50%);
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+        }
+        .restart:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Movie Quiz</h1>
+        <div class="question"></div>
+        <div class="options"></div>
+        <div class="feedback"></div>
+        <div class="progress"><div class="progress-bar"></div></div>
+        <div class="score"></div>
+        <button class="restart" style="display: none;">Restart Quiz</button>
+    </div>
+    <script>
+        const questions = [
+            { question: 'Who directed Inception?', options: ['Christopher Nolan', 'Steven Spielberg', 'James Cameron', 'Martin Scorsese'], answer: 0 },
+            { question: 'What is the highest-grossing film of all time?', options: ['Avatar', 'Titanic', 'Star Wars: The Force Awakens', 'Avengers: Endgame'], answer: 3 },
+            { question: 'Which movie features the character Jack Sparrow?', options: ['Pirates of the Caribbean', 'The Godfather', 'Gladiator', 'The Dark Knight'], answer: 0 },
+            { question: 'What year was The Matrix released?', options: ['1999', '2000', '2001', '1998'], answer: 0 },
+            { question: 'Who played the Joker in The Dark Knight?', options: ['Heath Ledger', 'Jared Leto', 'Jack Nicholson', 'Joaquin Phoenix'], answer: 0 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        const totalQuestions = questions.length;
+        const questionElement = document.querySelector('.question');
+        const optionsElement = document.querySelector('.options');
+        const feedbackElement = document.querySelector('.feedback');
+        const scoreElement = document.querySelector('.score');
+        const progressBar = document.querySelector('.progress-bar');
+        const restartButton = document.querySelector('.restart');
+
+        function loadQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            questionElement.textContent = currentQuestion.question;
+            optionsElement.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option');
+                button.onclick = () => selectOption(index);
+                optionsElement.appendChild(button);
+            });
+            feedbackElement.textContent = '';
+            updateProgress();
+        }
+
+        function selectOption(index) {
+            const currentQuestion = questions[currentQuestionIndex];
+            if (index === currentQuestion.answer) {
+                score++;
+                feedbackElement.textContent = 'Correct!';
+                playSound(true);
+            } else {
+                feedbackElement.textContent = 'Wrong!';
+                playSound(false);
+            }
+            currentQuestionIndex++;
+            if (currentQuestionIndex < totalQuestions) {
+                setTimeout(loadQuestion, 1000);
+            } else {
+                showScore();
+            }
+        }
+
+        function showScore() {
+            questionElement.textContent = 'Quiz Over!';
+            optionsElement.innerHTML = '';
+            scoreElement.textContent = `Your score: ${score} out of ${totalQuestions}`;
+            restartButton.style.display = 'block';
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function playSound(isCorrect) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency = isCorrect ? 440 : 220;
+            oscillator.connect(audioContext.destination);
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        restartButton.onclick = () => {
+            score = 0;
+            currentQuestionIndex = 0;
+            restartButton.style.display = 'none';
+            loadQuestion();
+        };
+
+        loadQuestion();
+    </script>
+</body>
+</html>
